@@ -1198,6 +1198,17 @@ _C.DEMO.DETECTRON2_CFG = "COCO-Detection/faster_rcnn_R_50_FPN_3x.yaml"
 _C.DEMO.DETECTRON2_WEIGHTS = "detectron2://COCO-Detection/faster_rcnn_R_50_FPN_3x/137849458/model_final_280758.pkl"
 # Threshold for choosing predicted bounding boxes by Detectron2.
 _C.DEMO.DETECTRON2_THRESH = 0.9
+
+# Detection module type. Options: detectron2, yolov11, yolov11-mamba
+_C.DEMO.DETECTOR_TYPE = "detectron2"
+
+# YOLOv11 configuration
+_C.DEMO.YOLOV11_WEIGHTS = "yolov11n.pt"  # Path to YOLOv11 weights file
+_C.DEMO.YOLOV11_THRESH = 0.5  # Confidence threshold for YOLOv11
+
+# YOLOv11-Mamba configuration
+_C.DEMO.YOLOV11_MAMBA_WEIGHTS = "yolov11n-mamba.pt"  # Path to YOLOv11-Mamba weights file
+_C.DEMO.YOLOV11_MAMBA_THRESH = 0.5  # Confidence threshold for YOLOv11-Mamba
 # Number of overlapping frames between 2 consecutive clips.
 # Increase this number for more frequent action predictions.
 # The number of overlapping frames cannot be larger than

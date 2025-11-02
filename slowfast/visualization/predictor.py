@@ -14,6 +14,7 @@ from slowfast.datasets import cv2_transform
 from slowfast.models import build_model
 from slowfast.utils import logging
 from slowfast.visualization.utils import process_cv2_inputs
+from slowfast.visualization.yolo_predictor import YOLOv11Predictor, YOLOv11MambaPredictor
 
 logger = logging.get_logger(__name__)
 
@@ -39,7 +40,14 @@ class Predictor:
         self.cfg = cfg
 
         if cfg.DETECTION.ENABLE:
-            self.object_detector = Detectron2Predictor(cfg, gpu_id=self.gpu_id)
+            if cfg.DEMO.DETECTOR_TYPE == "detectron2":
+                self.object_detector = Detectron2Predictor(cfg, gpu_id=self.gpu_id)
+            elif cfg.DEMO.DETECTOR_TYPE == "yolov11":
+                self.object_detector = YOLOv11Predictor(cfg, gpu_id=self.gpu_id)
+            elif cfg.DEMO.DETECTOR_TYPE == "yolov11-mamba":
+                self.object_detector = YOLOv11MambaPredictor(cfg, gpu_id=self.gpu_id)
+            else:
+                raise ValueError(f"Unknown detector type: {cfg.DEMO.DETECTOR_TYPE}")
 
         logger.info("Start loading model weights.")
         cu.load_test_checkpoint(cfg, self.model)
