@@ -375,9 +375,9 @@ class MultiScaleAttention(nn.Module):
                 k_shape,
                 self.rel_pos_t,
             )
-        attn = attn.softmax(dim=-1)
+        self.attn_weights = attn.softmax(dim=-1)
 
-        x = attn @ v
+        x = self.attn_weights @ v
 
         if self.residual_pooling:
             if self.has_cls_embed:
@@ -390,7 +390,7 @@ class MultiScaleAttention(nn.Module):
 
         if self.drop_rate > 0.0:
             x = self.proj_drop(x)
-        return x, q_shape
+        return x, q_shape, self.attn_weights
 
 
 class MultiScaleBlock(nn.Module):
@@ -491,7 +491,8 @@ class MultiScaleBlock(nn.Module):
 
     def forward(self, x, thw_shape=None):
         x_norm = self.norm1(x)
-        x_block, thw_shape_new = self.attn(x_norm, thw_shape)
+        x_block, thw_shape_new, attn_weights = self.attn(x_norm, thw_shape)
+        self.attn_weights = attn_weights  # Store for visualization
         if self.dim_mul_in_att and self.dim != self.dim_out:
             x = self.proj(x_norm)
         x_res, _ = attention_pool(

@@ -192,6 +192,7 @@ class SlowFast(nn.Module):
         self.cfg = cfg
         self.enable_detection = cfg.DETECTION.ENABLE
         self.num_pathways = 2
+        self.attention_modules = []  # List to store attention modules for visualization
         self._construct_network(cfg)
         init_helper.init_weights(
             self,

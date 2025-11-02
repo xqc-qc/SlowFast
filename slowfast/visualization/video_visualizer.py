@@ -668,3 +668,37 @@ class VideoVisualizer:
         thres_array = np.full(shape=(self.num_classes,), fill_value=self.lower_thres)
         thres_array[common_class_ids] = self.thres
         self.thres = torch.from_numpy(thres_array)
+
+    def draw_heatmap(self, frame, heatmap, alpha=0.5):
+        """
+        Draw heatmap on top of the frame.
+        Args:
+            frame (array-like): a tensor or numpy array of shape (H, W, C) in RGB format.
+            heatmap (array-like): a tensor or numpy array of shape (H, W) representing the heatmap.
+            alpha (float): transparency level of the heatmap overlay.
+        Returns:
+            frame (array-like): the frame with heatmap overlay.
+        """
+        # Convert frame to numpy array if it's a tensor
+        if isinstance(frame, torch.Tensor):
+            frame = frame.cpu().numpy()
+        
+        # Convert heatmap to numpy array if it's a tensor
+        if isinstance(heatmap, torch.Tensor):
+            heatmap = heatmap.cpu().numpy()
+        
+        # Normalize heatmap to 0-1 range
+        heatmap = (heatmap - heatmap.min()) / (heatmap.max() - heatmap.min() + 1e-8)
+        
+        # Resize heatmap to match frame size if needed
+        if heatmap.shape != frame.shape[:2]:
+            heatmap = cv2.resize(heatmap, (frame.shape[1], frame.shape[0]))
+        
+        # Apply colormap
+        heatmap_colored = plt.cm.jet(heatmap)[:, :, :3]  # Remove alpha channel
+        heatmap_colored = (heatmap_colored * 255).astype(np.uint8)
+        
+        # Overlay heatmap on frame
+        frame_with_heatmap = cv2.addWeighted(frame, 1 - alpha, heatmap_colored, alpha, 0)
+        
+        return frame_with_heatmap
